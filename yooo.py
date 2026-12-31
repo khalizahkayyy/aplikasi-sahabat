@@ -115,75 +115,96 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-with st.form("tambah_sahabat", clear_on_submit=True):
-    nama = st.text_input(
-        "Nama Sahabat:"
-    )
-    makanan = st.text_input(
-        "Makanan Favorit:"
-    )
-    kenangan = st.text_input(
-        "Kenangan Seru:"
-    )
-    pesan = st.text_input(
-        "Pesan Buat Dia:"
-    )
-    wishlist = st.text_input(
-        "Wishlist Dia:"
-    )
-    tombol_tambah = st.form_submit_button(
-        "Tambah Sahabat"
-    )
+st.write("**Kamu siapa? Ketik namamu ya:**")
 
-if tombol_tambah:
-    if not nama.strip():
+nama_dia = st.text_input(
+    "Nama kamu:"
+)
+
+if st.button("Buka"):
+    ketemu = -1
+    for i in range(len(data)):
+        nama_lengkap = data[i]["nama"].lower()
+        potongan = nama_lengkap.split("/")
+        if nama_dia.strip().lower() == nama_lengkap:
+            ketemu = i
+        if nama_dia.strip().lower() in potongan:
+            ketemu = i
+    st.session_state.ketemu = ketemu
+
+if "ketemu" in st.session_state:
+    if st.session_state.ketemu == -1:
         st.warning(
-            "Nama sahabatnya isi dulu dong"
+            "Namamu nggak ada di daftar"
         )
     else:
-        data.append({
-            "nama": nama.strip(),
-            "makanan": makanan.strip(),
-            "kenangan": kenangan.strip(),
-            "pesan": pesan.strip(),
-            "wishlist": wishlist.strip()
-        })
-        simpan(data)
+        s = data[st.session_state.ketemu]
         st.success(
-            f"{nama.strip()} udah ditambahin!"
+            f"Hai {s['nama']}!"
         )
-
-st.write("**Daftar Sahabatku:**")
-
-for s in data:
-    st.write(
-        f"{s['nama']} - suka {s['makanan']}"
-    )
-
-if data:
-    pilihan = st.selectbox(
-        "Klik nama sahabatnya:",
-        range(len(data)),
-        format_func=lambda i: f"{data[i]['nama']} - suka {data[i]['makanan']}"
-    )
-
-    if st.button("Lihat Kenangan"):
-        s = data[pilihan]
         st.info(
-            f"Nama: {s['nama']}\n\n"
             f"Makanan favorit: {s['makanan']}\n\n"
             f"Kenangan: {s['kenangan']}\n\n"
-            f"Pesan: {s.get('pesan', '')}\n\n"
-            f"Wishlist Dia: {s.get('wishlist', '')}"
+            f"Pesan buat kamu: {s.get('pesan', '')}"
+        )
+        st.write("**Wishlist kamu apa? Isi sendiri ya:**")
+        with st.form("isi_wishlist"):
+            wishlist_dia = st.text_input(
+                "Wishlist Dia:",
+                value=s.get("wishlist", "")
+            )
+            tombol_simpan = st.form_submit_button(
+                "Simpan Wishlist"
+            )
+        if tombol_simpan:
+            s["wishlist"] = wishlist_dia.strip()
+            simpan(data)
+            st.success(
+                "Wishlist kamu udah kesimpen!"
+            )
+
+with st.expander("Tambah Sahabat"):
+    with st.form("tambah_sahabat", clear_on_submit=True):
+        nama = st.text_input(
+            "Nama Sahabat:"
+        )
+        makanan = st.text_input(
+            "Makanan Favorit:"
+        )
+        kenangan = st.text_input(
+            "Kenangan Seru:"
+        )
+        pesan = st.text_input(
+            "Pesan Buat Dia:"
+        )
+        tombol_tambah = st.form_submit_button(
+            "Tambah Sahabat"
         )
 
-    if st.button("Hapus"):
-        nama_hapus = data[pilihan]["nama"]
-        del data[pilihan]
-        simpan(data)
-        st.success(
-            f"{nama_hapus} dihapus dari daftar"
+    if tombol_tambah:
+        if not nama.strip():
+            st.warning(
+                "Nama sahabatnya isi dulu dong"
+            )
+        else:
+            data.append({
+                "nama": nama.strip(),
+                "makanan": makanan.strip(),
+                "kenangan": kenangan.strip(),
+                "pesan": pesan.strip(),
+                "wishlist": ""
+            })
+            simpan(data)
+            st.success(
+                f"{nama.strip()} udah ditambahin!"
+            )
+
+with st.expander("Daftar Sahabatku"):
+    for s in data:
+        st.write(
+            f"{s['nama']} - suka {s['makanan']}"
         )
-        st.rerun()
-else:
-    st.write("Belum ada sahabat di daftar")
+        if s.get("wishlist", ""):
+            st.write(
+                f"Wishlist Dia: {s['wishlist']}"
+            )

@@ -13,10 +13,14 @@ st.title("💗 Aplikasi Sahabat 💗")
 st.write("Halo sahabatku! Selamat datang di aplikasiku")
 
 nama = st.text_input("Nama kamu siapa?")
+makanan = st.text_input("Makanan kesukaan kamu apa?")
+wishlist = st.text_area("Wishlist kamu apa?")
 
 if st.button("Klik aku 💕"):
-    if nama:
+    if nama and makanan and wishlist:
         st.success(f"Halo {nama}! Kamu sahabat terbaikku 💗")
+        st.write(f"🍽️ Makanan kesukaanmu: {makanan}")
+        st.write(f"✨ Wishlist kamu: {wishlist}")
         st.balloons()
     else:
-        st.warning("Isi namanya dulu yaa")
+        st.warning("Isi semuanya dulu yaa")

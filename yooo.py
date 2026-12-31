@@ -1,26 +1,80 @@
 import streamlit as st
+import json
+import os
+import random
 
-st.set_page_config(page_title="Aplikasi Sahabat", page_icon="💗")
+FILE = "sahabat_gui.json"
+
+def muat():
+    if os.path.exists(FILE):
+        with open(FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+def simpan(data):
+    with open(FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=4, ensure_ascii=False)
+
+if "data" not in st.session_state:
+    st.session_state.data = muat()
+data = st.session_state.data
 
 st.markdown("""
 <style>
-.stApp { background-color: #ffe4ec; }
-h1, h2, h3, p { color: #c2185b; text-align: center; }
+.stApp { background-color: #FFF0F5; }
+h1 { color: #D63384; text-align: center; }
+.bunga { text-align: center; font-size: 22px; color: #FF69B4; letter-spacing: 8px; }
 </style>
 """, unsafe_allow_html=True)
 
-st.title("💗 Aplikasi Sahabat 💗")
-st.write("Halo sahabatku! Selamat datang di aplikasiku")
+bunga = "".join(random.choice(["✿", "❀", "✽"]) for i in range(20))
+st.markdown(f'<div class="bunga">{bunga}</div>', unsafe_allow_html=True)
+st.title("Aplikasi Sahabat")
+st.markdown(f'<div class="bunga">{bunga}</div>', unsafe_allow_html=True)
 
-nama = st.text_input("Nama kamu siapa?")
-makanan = st.text_input("Makanan kesukaan kamu apa?")
-wishlist = st.text_area("Wishlist kamu apa?")
+with st.form("tambah_sahabat", clear_on_submit=True):
+    nama = st.text_input("Nama Sahabat:")
+    makanan = st.text_input("Makanan Favorit:")
+    kenangan = st.text_input("Kenangan Seru:")
+    pesan = st.text_input("Pesan Buat Dia:")
+    tombol_tambah = st.form_submit_button("Tambah Sahabat")
 
-if st.button("Klik aku 💕"):
-    if nama and makanan and wishlist:
-        st.success(f"Halo {nama}! Kamu sahabat terbaikku 💗")
-        st.write(f"🍽️ Makanan kesukaanmu: {makanan}")
-        st.write(f"✨ Wishlist kamu: {wishlist}")
-        st.balloons()
+if tombol_tambah:
+    if not nama.strip():
+        st.warning("Nama sahabatnya isi dulu dong")
     else:
-        st.warning("Isi semuanya dulu yaa")
+        data.append({
+            "nama": nama.strip(),
+            "makanan": makanan.strip(),
+            "kenangan": kenangan.strip(),
+            "pesan": pesan.strip()
+        })
+        simpan(data)
+        st.success(f"{nama.strip()} udah ditambahin!")
+
+st.write("**Daftar Sahabatku:**")
+
+if data:
+    pilihan = st.selectbox(
+        "Klik nama sahabatnya:",
+        range(len(data)),
+        format_func=lambda i: f"{data[i]['nama']} - suka {data[i]['makanan']}"
+    )
+
+    if st.button("Lihat Kenangan"):
+        s = data[pilihan]
+        st.info(
+            f"Nama: {s['nama']}\n\n"
+            f"Makanan favorit: {s['makanan']}\n\n"
+            f"Kenangan: {s['kenangan']}\n\n"
+            f"Pesan: {s.get('pesan', '')}"
+        )
+
+    if st.button("Hapus"):
+        nama_hapus = data[pilihan]["nama"]
+        del data[pilihan]
+        simpan(data)
+        st.success(f"{nama_hapus} dihapus dari daftar")
+        st.rerun()
+else:
+    st.write("Belum ada sahabat di daftar")
